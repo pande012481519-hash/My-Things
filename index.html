@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" id="theme-color" content="#f5f4ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="My Things">
+  <title>My Things — your collection, in one place</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="My Things home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>my things<span class="brand-period">.</span></span>
+    </a>
+    <div class="topbar-tools">
+      <label class="theme-control">
+        <span>Theme</span>
+        <select id="theme-select" aria-label="Color theme">
+          <option value="auto">Follow device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <span class="local-note"><span class="status-dot"></span> Saved on this device</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="welcome" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL INVENTORY</p>
+        <h1 id="page-title">The things you love,<br><span>all in one place.</span></h1>
+        <p class="welcome-copy">Keep track of what you own, where it lives, and when it needs a little care.</p>
+      </div>
+      <div class="welcome-actions">
+        <button class="button button-primary add-button" id="add-item-button" type="button">
+          <span class="plus" aria-hidden="true">+</span> Add an item
+        </button>
+        <div class="calendar-controls" aria-label="Google Calendar controls">
+          <span id="calendar-status" class="calendar-status" role="status" aria-live="polite">Google Calendar not connected</span>
+          <div class="calendar-buttons">
+            <button class="button button-secondary" id="calendar-connect-button" type="button">Connect Google Calendar</button>
+            <button class="button button-quiet" id="calendar-sync-button" type="button" hidden>Sync now</button>
+            <button class="button button-quiet" id="calendar-disconnect-button" type="button" hidden>Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      <section class="maintenance-overview" aria-labelledby="maintenance-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A LITTLE CARE GOES A LONG WAY</p>
+            <h2 id="maintenance-title">Maintenance periods</h2>
+            <p class="section-intro">See what is due and what’s coming up for your things.</p>
+          </div>
+        </div>
+        <div class="schedule-columns">
+          <section class="schedule-panel overdue-panel" aria-labelledby="overdue-title">
+            <h3 id="overdue-title">Needs attention <span class="count-badge" id="overdue-count">0</span></h3>
+            <div id="overdue-list" class="schedule-list"></div>
+          </section>
+          <section class="schedule-panel" aria-labelledby="upcoming-title">
+            <h3 id="upcoming-title">Coming up <span class="count-badge" id="upcoming-count">0</span></h3>
+            <div id="upcoming-list" class="schedule-list"></div>
+          </section>
+        </div>
+      </section>
+
+    <section class="collection" aria-labelledby="collection-title">
+      <div class="collection-heading">
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2 id="collection-title"><span id="collection-title-text">All things</span> <span class="count-badge" id="item-count">0</span></h2>
+        </div>
+        <div class="filters">
+          <button class="button button-quiet backup-button" id="export-button" type="button">Export backup</button>
+          <button class="button button-quiet backup-button" id="import-button" type="button">Import backup</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+          <label class="search-box">
+            <span class="sr-only">Search name, category, or storage location</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search-input" type="search" placeholder="Search name, category, location..." autocomplete="off">
+          </label>
+          <label class="sr-only" for="category-filter">Filter by category</label>
+          <select id="category-filter" class="category-filter">
+            <option value="">All categories</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="folder-browser" aria-label="Folders">
+        <div class="folder-toolbar">
+          <nav id="folder-breadcrumbs" class="folder-breadcrumbs" aria-label="Folder path"></nav>
+          <div class="folder-toolbar-actions">
+            <button class="button button-quiet" id="all-things-button" type="button">All things</button>
+            <button class="button button-secondary" id="create-folder-button" type="button">New folder</button>
+            <button class="button button-quiet" id="create-subfolder-button" type="button" hidden>New subfolder</button>
+          </div>
+        </div>
+        <div class="folder-quick-links">
+          <button class="folder-quick-link" id="unfiled-button" type="button">Unfiled <span id="unfiled-count" class="count-badge">0</span></button>
+        </div>
+        <p id="folder-search-context" class="folder-search-context" hidden>Search results include every folder.</p>
+        <div id="folder-list" class="folder-list"></div>
+        <div id="bulk-move-controls" class="bulk-move-controls" hidden>
+          <span id="selected-item-count" class="bulk-move-count"></span>
+          <label class="sr-only" for="bulk-folder-select">Move selected items to</label>
+          <select id="bulk-folder-select" class="category-filter"></select>
+          <button class="button button-secondary" id="move-items-button" type="button">Move selected</button>
+          <button class="button button-quiet" id="clear-selection-button" type="button">Clear selection</button>
+        </div>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <div id="item-list" class="item-grid" aria-live="polite"></div>
+      <div id="empty-state" class="empty-state">
+        <div class="empty-illustration" aria-hidden="true">
+          <span class="empty-sun"></span>
+          <span class="empty-box"></span>
+          <span class="empty-leaf">✳</span>
+        </div>
+        <h3 id="empty-title">A little space for your favorite things.</h3>
+        <p id="empty-copy">Add your first item to get started. Your collection will be waiting here whenever you come back.</p>
+        <button class="button button-secondary" id="empty-add-button" type="button">Add your first item <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Made for the things that make life yours.</span>
+      <span>Names, schedules, and reminders sync to Google only when connected; other details stay here.</span>
+    </footer>
+  </main>
+
+  <dialog id="item-dialog" class="item-dialog" aria-labelledby="dialog-title">
+    <form id="item-form" class="item-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2 id="dialog-title">Add an item</h2>
+          <p class="dialog-intro">Start with the basics. You can always update these details later.</p>
+        </div>
+        <button type="button" class="icon-button close-button" id="close-dialog-button" aria-label="Close form">×</button>
+      </div>
+      <input type="hidden" id="item-id">
+
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Item name <span class="required-mark">*</span></span>
+          <input id="item-name" name="name" type="text" maxlength="100" placeholder="e.g. My Vespa Primavera" required>
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <input id="item-category" name="category" type="text" maxlength="50" placeholder="e.g. Motorcycle">
+        </label>
+        <label class="field">
+          <span>Storage location</span>
+          <input id="item-location" name="location" type="text" maxlength="100" placeholder="e.g. Home garage">
+        </label>
+        <label class="field">
+          <span>Purchase date</span>
+          <input id="item-purchase-date" name="purchaseDate" type="date">
+        </label>
+        <label class="field">
+          <span>Price paid <span class="currency-hint">IDR</span></span>
+          <input id="item-purchase-price" name="purchasePrice" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+        </label>
+        <label class="field">
+          <span>Current price <span class="currency-hint">IDR</span></span>
+          <input id="item-current-price" name="currentPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+        </label>
+        <label class="field">
+          <span>Date current price checked</span>
+          <input id="item-price-date" name="priceDate" type="date">
+        </label>
+        <label class="field field-wide photo-field">
+          <span>Photo <span class="optional-hint">optional</span></span>
+          <span class="file-row">
+            <input id="item-photo" name="photo" type="file" accept="image/*">
+            <span id="photo-help" class="file-help">A photo makes it easier to spot your item.</span>
+          </span>
+          <span id="photo-preview" class="photo-preview" hidden>
+            <img id="photo-preview-image" alt="Selected item photo preview">
+            <span id="photo-file-name"></span>
+            <button type="button" class="text-button" id="remove-photo-button">Remove photo</button>
+          </span>
+        </label>
+        <label class="field field-wide">
+          <span>Other notes <span class="optional-hint">optional</span></span>
+          <textarea id="item-notes" name="notes" rows="3" maxlength="2000" placeholder="Anything else you’d like to remember..."></textarea>
+        </label>
+        <label class="field">
+          <span>Folder</span>
+          <select id="item-folder" name="folderId"></select>
+        </label>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="button button-quiet" id="cancel-dialog-button">Cancel</button>
+        <button type="submit" class="button button-primary" id="save-item-button">Save item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="folder-dialog" class="item-dialog folder-dialog" aria-labelledby="folder-dialog-title">
+    <form id="folder-form" class="item-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2 id="folder-dialog-title">New folder</h2>
+          <p class="dialog-intro">Folders can be nested and renamed later.</p>
+        </div>
+        <button type="button" class="icon-button close-button" id="close-folder-dialog-button" aria-label="Close folder form">×</button>
+      </div>
+      <label class="field">
+        <span>Folder name <span class="required-mark">*</span></span>
+        <input id="folder-name" type="text" maxlength="80" required>
+      </label>
+      <label class="field folder-parent-field">
+        <span>Inside</span>
+        <select id="folder-parent-select"></select>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="button button-quiet" id="cancel-folder-dialog-button">Cancel</button>
+        <button type="submit" class="button button-primary" id="save-folder-button">Create folder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="details-dialog" class="item-dialog details-dialog" aria-labelledby="details-title">
+    <div class="item-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">YOUR THING</p>
+          <h2 id="details-title"></h2>
+          <p id="details-subtitle" class="dialog-intro"></p>
+        </div>
+        <button type="button" class="icon-button close-button" id="close-details-button" aria-label="Close details">×</button>
+      </div>
+      <div class="details-actions">
+        <button type="button" class="button button-quiet" id="edit-details-button">Edit item</button>
+        <button type="button" class="button button-primary" id="add-task-button">Add maintenance period</button>
+      </div>
+      <section class="details-section">
+        <h3>About this item</h3>
+        <div id="details-about" class="details-about"></div>
+      </section>
+      <section class="details-section">
+        <div class="section-heading">
+          <div>
+            <h3>Maintenance periods</h3>
+            <p class="section-intro">Set a repeating care schedule for this item.</p>
+          </div>
+        </div>
+        <div id="details-tasks" class="details-task-list"></div>
+      </section>
+      <section class="details-section">
+        <h3>Service history</h3>
+        <div id="details-history" class="history-list"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="task-dialog" class="item-dialog task-dialog" aria-labelledby="task-dialog-title">
+    <form id="task-form" class="item-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">MAINTENANCE SCHEDULE</p>
+          <h2 id="task-dialog-title">Add maintenance period</h2>
+          <p class="dialog-intro">Enter the last done date, or when you want the schedule to start.</p>
+        </div>
+        <button type="button" class="icon-button close-button" id="close-task-button" aria-label="Close task form">×</button>
+      </div>
+      <input id="task-id" type="hidden">
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Task name <span class="required-mark">*</span></span>
+          <input id="task-name" type="text" maxlength="100" placeholder="e.g. Change the oil" required>
+        </label>
+        <label class="field">
+          <span>Last done on (or start from) <span class="required-mark">*</span></span>
+          <input id="task-start-date" type="date" required>
+        </label>
+        <label class="field">
+          <span>First due date <span class="optional-hint">optional</span></span>
+          <input id="task-first-due-date" type="date">
+          <span class="field-help">Overrides the first occurrence; after it is marked done, the schedule continues from the completion date.</span>
+        </label>
+        <label class="field">
+          <span>Maintenance period <span class="required-mark">*</span></span>
+          <span class="interval-row">
+            <input id="task-interval" type="number" min="1" max="999" value="6" required>
+            <select id="task-unit" aria-label="Repeat interval unit">
+              <option value="days">days</option>
+              <option value="weeks">weeks</option>
+              <option value="months" selected>months</option>
+              <option value="years">years</option>
+            </select>
+          </span>
+        </label>
+        <fieldset class="field field-wide reminder-field">
+          <legend>Reminder times <span class="optional-hint">optional</span></legend>
+          <p class="reminder-limit">Google Calendar supports up to 5 popup reminders per task.</p>
+          <div id="reminder-times" class="reminder-times"></div>
+          <button type="button" class="text-button add-reminder-button" id="add-reminder-button">+ Add another reminder time</button>
+        </fieldset>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="button button-quiet" id="cancel-task-button">Cancel</button>
+        <button type="submit" class="button button-primary" id="save-task-button">Save task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="completion-dialog" class="item-dialog completion-dialog" aria-labelledby="completion-title">
+    <form id="completion-form" class="item-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">SERVICE HISTORY</p>
+          <h2 id="completion-title">Mark task done</h2>
+          <p id="completion-task-name" class="dialog-intro"></p>
+        </div>
+        <button type="button" class="icon-button close-button" id="close-completion-button" aria-label="Close completion form">×</button>
+      </div>
+      <label class="field">
+        <span>Date done <span class="required-mark">*</span></span>
+        <input id="completion-date" type="date" required>
+      </label>
+      <p class="completion-help">The next due date will be calculated from this date.</p>
+      <p id="completion-error" class="notice completion-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="button button-quiet" id="cancel-completion-button">Cancel</button>
+        <button type="submit" class="button button-primary" id="save-completion-button">Save completion</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
